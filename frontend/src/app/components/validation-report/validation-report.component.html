@@ -1,0 +1,53 @@
+<div class="validation-container">
+  <div class="header">
+    <h1>Validation Report</h1>
+    <button class="btn btn-primary" (click)="runValidation()" [disabled]="loading">
+      {{ loading ? 'Running...' : 'Run Validation' }}
+    </button>
+  </div>
+
+  <div *ngIf="loading" class="loading">Running validation checks...</div>
+
+  <div *ngIf="!loading && result" class="report">
+    <div class="status-card" [class.valid]="result.valid" [class.invalid]="!result.valid">
+      <div class="status-icon">
+        <span *ngIf="result.valid">✓</span>
+        <span *ngIf="!result.valid">✗</span>
+      </div>
+      <h2>{{ result.valid ? 'Valid' : 'Invalid' }}</h2>
+      <p class="status-message">{{ result.message }}</p>
+    </div>
+
+    <div *ngIf="hasErrors" class="issues-section errors">
+      <h3>Errors ({{ result.errors.length }})</h3>
+      <div class="issues-list">
+        <div *ngFor="let error of result.errors" class="issue-item error-item">
+          <div class="issue-icon">✗</div>
+          <div class="issue-content">
+            <div class="issue-message">{{ error }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="hasWarnings" class="issues-section warnings">
+      <h3>Warnings ({{ result.warnings.length }})</h3>
+      <div class="issues-list">
+        <div *ngFor="let warning of result.warnings" class="issue-item warning-item">
+          <div class="issue-icon">⚠</div>
+          <div class="issue-content">
+            <div class="issue-message">{{ warning }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="!hasErrors && !hasWarnings" class="empty-state">
+      <p>No issues found. All checks passed!</p>
+    </div>
+  </div>
+
+  <div *ngIf="!loading && !result" class="empty-state">
+    <p>Click "Run Validation" to check your rules for issues.</p>
+  </div>
+</div>

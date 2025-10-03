@@ -1,0 +1,117 @@
+<div class="diff-export-container">
+  <h1>Diff & Export</h1>
+
+  <div *ngIf="loading" class="loading">Loading diff...</div>
+
+  <div *ngIf="!loading && diff" class="content">
+    <div class="diff-section">
+      <h2>Change Summary</h2>
+      
+      <div class="summary-grid">
+        <div class="summary-card">
+          <div class="summary-label">Rows Added</div>
+          <div class="summary-value added">{{ diff.rowsAdded }}</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-label">Rows Modified</div>
+          <div class="summary-value modified">{{ diff.rowsModified }}</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-label">Rows Deleted</div>
+          <div class="summary-value deleted">{{ diff.rowsDeleted }}</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-label">Columns Added</div>
+          <div class="summary-value added">{{ diff.columnsAdded }}</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-label">Columns Modified</div>
+          <div class="summary-value modified">{{ diff.columnsModified }}</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-label">Columns Deleted</div>
+          <div class="summary-value deleted">{{ diff.columnsDeleted }}</div>
+        </div>
+      </div>
+
+      <div *ngIf="diff.details && diff.details.length > 0" class="details-section">
+        <h3>Detailed Changes</h3>
+        <div class="details-list">
+          <div *ngFor="let detail of diff.details" class="detail-item">
+            {{ detail }}
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="!hasDiff" class="empty-state">
+        <p>No changes detected since last fetch.</p>
+      </div>
+    </div>
+
+    <div class="export-section">
+      <h2>Export Excel</h2>
+      <p class="section-description">
+        Download the current rules as an Excel file for preview or manual backup.
+      </p>
+      <button 
+        class="btn btn-primary btn-large" 
+        (click)="downloadExcel()" 
+        [disabled]="exporting">
+        {{ exporting ? 'Exporting...' : 'Download Excel File' }}
+      </button>
+    </div>
+
+    <div class="pr-section">
+      <h2>Submit Pull Request</h2>
+      <p class="section-description">
+        Create a pull request with your changes. Make sure all validation checks pass before submitting.
+      </p>
+      
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Branch Name *</label>
+          <input 
+            [(ngModel)]="prRequest.branchName" 
+            class="input-field" 
+            placeholder="e.g., devin/1234567890-rules-update">
+        </div>
+        
+        <div class="form-group">
+          <label>Commit Message *</label>
+          <input 
+            [(ngModel)]="prRequest.commitMessage" 
+            class="input-field" 
+            placeholder="e.g., Update eligibility rules for Q4">
+        </div>
+        
+        <div class="form-group full-width">
+          <label>Pull Request Title *</label>
+          <input 
+            [(ngModel)]="prRequest.title" 
+            class="input-field" 
+            placeholder="e.g., Update Decision Table Rules">
+        </div>
+        
+        <div class="form-group full-width">
+          <label>Pull Request Description</label>
+          <textarea 
+            [(ngModel)]="prRequest.description" 
+            class="textarea-field" 
+            rows="5"
+            placeholder="Describe your changes..."></textarea>
+        </div>
+      </div>
+
+      <button 
+        class="btn btn-success btn-large" 
+        (click)="submitPullRequest()" 
+        [disabled]="submittingPr || !hasDiff">
+        {{ submittingPr ? 'Submitting...' : 'Submit Pull Request' }}
+      </button>
+      
+      <p *ngIf="!hasDiff" class="warning-text">
+        No changes to submit. Make some changes to the rules before creating a PR.
+      </p>
+    </div>
+  </div>
+</div>

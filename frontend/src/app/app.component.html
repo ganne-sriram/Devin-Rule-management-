@@ -1,0 +1,15 @@
+<div class="app-container">
+  <nav class="navbar">
+    <div class="nav-brand">{{ title }}</div>
+    <div class="nav-links">
+      <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
+      <a routerLink="/rules" routerLinkActive="active">Rules</a>
+      <a routerLink="/columns" routerLinkActive="active">Columns</a>
+      <a routerLink="/validation" routerLinkActive="active">Validation</a>
+      <a routerLink="/diff-export" routerLinkActive="active">Diff & Export</a>
+    </div>
+  </nav>
+  <main class="main-content">
+    <router-outlet />
+  </main>
+</div>

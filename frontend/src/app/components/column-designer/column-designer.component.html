@@ -1,0 +1,130 @@
+<div class="column-designer-container">
+  <div class="header">
+    <h1>Column Designer</h1>
+    <button class="btn btn-primary" (click)="startAddNew()" *ngIf="!newColumn">
+      Add New Column
+    </button>
+  </div>
+
+  <div *ngIf="loading" class="loading">Loading...</div>
+
+  <div *ngIf="!loading" class="columns-list">
+    <div *ngIf="newColumn" class="column-card edit-card">
+      <h3>New Column</h3>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Identifier:</label>
+          <input [(ngModel)]="newColumn.identifier" class="input-field">
+        </div>
+        <div class="form-group">
+          <label>Display Name:</label>
+          <input [(ngModel)]="newColumn.displayName" class="input-field">
+        </div>
+        <div class="form-group">
+          <label>Kind:</label>
+          <select [(ngModel)]="newColumn.kind" class="input-field">
+            <option *ngFor="let kind of columnKinds" [value]="kind">{{ kind }}</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Data Type:</label>
+          <select [(ngModel)]="newColumn.dataType" class="input-field">
+            <option *ngFor="let type of dataTypes" [value]="type">{{ type }}</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Operator:</label>
+          <input [(ngModel)]="newColumn.operator" class="input-field" placeholder="e.g., ==, >, <">
+        </div>
+        <div class="form-group full-width">
+          <label>DRL Template:</label>
+          <input [(ngModel)]="newColumn.drlTemplate" class="input-field" placeholder="e.g., age > $param">
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-success" (click)="saveNew()">Save</button>
+        <button class="btn btn-secondary" (click)="cancelAddNew()">Cancel</button>
+      </div>
+    </div>
+
+    <div *ngFor="let column of columns; let i = index" class="column-card">
+      <ng-container *ngIf="editingColumn?.id !== column.id">
+        <div class="column-header">
+          <h3>{{ column.displayName }}</h3>
+          <div class="column-badges">
+            <span class="badge" [class.badge-condition]="column.kind === 'CONDITION'" [class.badge-action]="column.kind === 'ACTION'">
+              {{ column.kind }}
+            </span>
+            <span class="badge badge-type">{{ column.dataType }}</span>
+          </div>
+        </div>
+        <div class="column-details">
+          <div class="detail-row">
+            <span class="label">Identifier:</span>
+            <span>{{ column.identifier }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="label">Operator:</span>
+            <span>{{ column.operator || 'N/A' }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="label">DRL Template:</span>
+            <code>{{ column.drlTemplate }}</code>
+          </div>
+          <div class="detail-row">
+            <span class="label">Index:</span>
+            <span>{{ column.index }}</span>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-sm btn-warning" (click)="startEdit(column)">Edit</button>
+          <button class="btn btn-sm btn-danger" (click)="deleteColumn(column)">Delete</button>
+          <button class="btn btn-sm btn-secondary" (click)="moveUp(column)" [disabled]="i === 0">↑</button>
+          <button class="btn btn-sm btn-secondary" (click)="moveDown(column)" [disabled]="i === columns.length - 1">↓</button>
+        </div>
+      </ng-container>
+
+      <ng-container *ngIf="editingColumn?.id === column.id">
+        <h3>Edit Column</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Identifier:</label>
+            <input [(ngModel)]="editingColumn!.identifier" class="input-field">
+          </div>
+          <div class="form-group">
+            <label>Display Name:</label>
+            <input [(ngModel)]="editingColumn!.displayName" class="input-field">
+          </div>
+          <div class="form-group">
+            <label>Kind:</label>
+            <select [(ngModel)]="editingColumn!.kind" class="input-field">
+              <option *ngFor="let kind of columnKinds" [value]="kind">{{ kind }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Data Type:</label>
+            <select [(ngModel)]="editingColumn!.dataType" class="input-field">
+              <option *ngFor="let type of dataTypes" [value]="type">{{ type }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Operator:</label>
+            <input [(ngModel)]="editingColumn!.operator" class="input-field" placeholder="e.g., ==, >, <">
+          </div>
+          <div class="form-group full-width">
+            <label>DRL Template:</label>
+            <input [(ngModel)]="editingColumn!.drlTemplate" class="input-field" placeholder="e.g., age > $param">
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-success" (click)="saveEdit()">Save</button>
+          <button class="btn btn-secondary" (click)="cancelEdit()">Cancel</button>
+        </div>
+      </ng-container>
+    </div>
+  </div>
+
+  <div *ngIf="!loading && columns.length === 0 && !newColumn" class="empty-state">
+    No columns defined. Click "Add New Column" to get started.
+  </div>
+</div>

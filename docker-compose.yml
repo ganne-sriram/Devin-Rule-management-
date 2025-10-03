@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: drools-backend
+    ports:
+      - "8080:8080"
+    environment:
+      - GIT_PROVIDER=github
+      - GIT_REPO_URL=${GIT_REPO_URL:-https://github.com/example/repo.git}
+      - GIT_DEFAULT_BRANCH=${GIT_DEFAULT_BRANCH:-main}
+      - GIT_EXCEL_PATH=${GIT_EXCEL_PATH:-rules/EligibilityRules.xlsx}
+      - GIT_TOKEN=${GIT_TOKEN}
+      - SPRING_PROFILES_ACTIVE=prod
+    volumes:
+      - git-data:/tmp/git-repo
+    networks:
+      - drools-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: drools-frontend
+    ports:
+      - "4200:80"
+    depends_on:
+      - backend
+    networks:
+      - drools-network
+
+volumes:
+  git-data:
+
+networks:
+  drools-network:
+    driver: bridge

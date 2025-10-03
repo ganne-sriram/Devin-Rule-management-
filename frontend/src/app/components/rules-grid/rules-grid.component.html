@@ -1,0 +1,108 @@
+<div class="rules-container">
+  <div class="toolbar">
+    <h1>Rules Grid</h1>
+    <div class="search-box">
+      <input 
+        type="text" 
+        [(ngModel)]="searchText" 
+        (input)="applyFilter()"
+        placeholder="Search rules..."
+        class="search-input">
+    </div>
+    <button class="btn btn-primary" (click)="startAddNew()" *ngIf="!newRule">
+      Add New Rule
+    </button>
+  </div>
+
+  <div *ngIf="loading" class="loading">Loading...</div>
+
+  <div *ngIf="!loading && table" class="table-wrapper">
+    <table class="rules-table">
+      <thead>
+        <tr>
+          <th>Rule Name</th>
+          <th *ngFor="let col of table.columns">{{ col.displayName }}</th>
+          <th>Salience</th>
+          <th>Enabled</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngIf="newRule" class="edit-row">
+          <td>
+            <input [(ngModel)]="newRule.ruleName" class="input-field">
+          </td>
+          <td *ngFor="let col of table.columns">
+            <input 
+              [(ngModel)]="newRule.cellValues[col.id]" 
+              [type]="col.dataType === 'NUMBER' ? 'number' : 'text'"
+              class="input-field">
+          </td>
+          <td>
+            <input [(ngModel)]="newRule.salience" type="number" class="input-field">
+          </td>
+          <td>
+            <input [(ngModel)]="newRule.enabled" type="checkbox">
+          </td>
+          <td>
+            <button class="btn btn-success btn-sm" (click)="saveNew()">Save</button>
+            <button class="btn btn-secondary btn-sm" (click)="cancelAddNew()">Cancel</button>
+          </td>
+        </tr>
+        
+        <tr *ngFor="let rule of paginatedRules" [class.edit-row]="editingRule?.id === rule.id">
+          <ng-container *ngIf="editingRule?.id !== rule.id">
+            <td>{{ rule.ruleName }}</td>
+            <td *ngFor="let col of table.columns">
+              {{ rule.cellValues[col.id] }}
+            </td>
+            <td>{{ rule.salience }}</td>
+            <td>{{ rule.enabled ? 'Yes' : 'No' }}</td>
+            <td>
+              <button class="btn btn-warning btn-sm" (click)="startEdit(rule)">Edit</button>
+              <button class="btn btn-danger btn-sm" (click)="deleteRule(rule)">Delete</button>
+            </td>
+          </ng-container>
+          
+          <ng-container *ngIf="editingRule?.id === rule.id">
+            <td>
+              <input [(ngModel)]="editingRule!.ruleName" class="input-field">
+            </td>
+            <td *ngFor="let col of table.columns">
+              <input 
+                [(ngModel)]="editingRule!.cellValues[col.id]" 
+                [type]="col.dataType === 'NUMBER' ? 'number' : 'text'"
+                class="input-field">
+            </td>
+            <td>
+              <input [(ngModel)]="editingRule!.salience" type="number" class="input-field">
+            </td>
+            <td>
+              <input [(ngModel)]="editingRule!.enabled" type="checkbox">
+            </td>
+            <td>
+              <button class="btn btn-success btn-sm" (click)="saveEdit()">Save</button>
+              <button class="btn btn-secondary btn-sm" (click)="cancelEdit()">Cancel</button>
+            </td>
+          </ng-container>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pagination" *ngIf="!loading && filteredRules.length > pageSize">
+    <button class="btn btn-secondary" (click)="previousPage()" [disabled]="currentPage === 0">
+      Previous
+    </button>
+    <span class="page-info">
+      Page {{ currentPage + 1 }} of {{ totalPages }}
+    </span>
+    <button class="btn btn-secondary" (click)="nextPage()" [disabled]="currentPage >= totalPages - 1">
+      Next
+    </button>
+  </div>
+
+  <div class="summary" *ngIf="!loading">
+    Showing {{ paginatedRules.length }} of {{ filteredRules.length }} rules
+  </div>
+</div>
