@@ -1,5 +1,7 @@
 # Drools Rules Manager
 
+> **Note**: Repository access and PR workflow verified ✓
+
 A production-ready web application for maintaining Drools Decision Table rules stored in Excel files within a Git repository, featuring a clean Pull Request workflow.
 
 ## Features
